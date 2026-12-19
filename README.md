@@ -6,7 +6,7 @@ A LaTeX writing workspace for VS Code. Source and PDF sit side by side, and co-a
 
 1. Install VS Code 1.96+ and [Tectonic](https://tectonic-typesetting.github.io/) (`brew install tectonic` on macOS).
 2. Package the extension: `npm ci --prefix vscode-extension && npm run package --prefix vscode-extension`
-3. In VS Code, choose **Extensions → … → Install from VSIX…** and select `dist/inkwell-1.4.0.vsix`.
+3. In VS Code, choose **Extensions → … → Install from VSIX…** and select `dist/texwell-1.4.0.vsix`.
 
 ## Use
 
