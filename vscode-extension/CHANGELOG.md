@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- Write Together starts from a folder: create a new paper in an empty folder, or share a paper folder you already have. No repository collaborator is needed.
+- Installs LaTeX Workshop alongside Inkwell for autocomplete and linting. Each project gets Tectonic set up for LaTeX Workshop.
+- New papers have no Git history unless `inkwell.newPaper.git` is turned on.
+
 ## 1.4.0
 
 - Shorter README files and fewer visible controls: internal live-editing commands are off the command palette, and the port and UPnP settings use their defaults.
