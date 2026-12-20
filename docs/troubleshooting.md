@@ -8,13 +8,13 @@ Until Tectonic is found, Inkwell builds nothing; an existing PDF still opens.
 
 ## The Inkwell sidebar is missing
 
-Inkwell 1.4.0 is a local extension package, `dist/texwell-1.4.0.vsix` in the framework checkout. It is not published on the Marketplace or bundled into generated projects. Click **Extensions → … → Install from VSIX…** and select the package. Click **Reload** if prompted, or close and reopen the window. Check that Inkwell (`Mehdievaltimes.texwell`) is installed. If LaTeX Workshop is installed too, disable it: it builds on save by default and adds its own sidebar.
+Inkwell 1.5.0 is a local extension package, `dist/texwell-1.5.0.vsix` in the framework checkout. It is not published on the Marketplace or bundled into generated projects. Click **Extensions → … → Install from VSIX…** and select the package. Click **Reload** if prompted, or close and reopen the window. Check that Inkwell (`Mehdievaltimes.texwell`) is installed. Inkwell needs no other LaTeX extension. Older versions installed LaTeX Workshop and wrote `latex-workshop.*` keys into `.vscode/settings.json`; those keys are no longer used and can be deleted.
 
-Click the **Inkwell document icon** in the left activity bar. If it was hidden manually, right-click the activity bar and enable **Inkwell**. Inkwell requires VS Code 1.96+ and a trusted workspace. Open a folder, rather than a single `.tex` file. Use the dropdown when a folder contains several `project.yml` projects.
+Click the **Inkwell document icon** in the left activity bar. If it was hidden manually, right-click the activity bar and enable **Inkwell**. Inkwell requires VS Code 1.96+ and a trusted workspace. A single `.tex` file opened on its own works too: Inkwell uses its folder. Use the dropdown when a folder contains several `project.yml` projects.
 
 ## Creating a project fails
 
-The sidebar's **New paper** button includes English paper, homework, and application templates. It needs Python 3.9+ and Git available where the extension runs. Install them and restart VS Code if its `PATH` has changed. The CLI remains available from a framework checkout as `python3 scripts/lwf.py create` (`py -3 scripts/lwf.py create` on Windows).
+Inkwell does not create papers. Write or copy your `.tex` file into a folder you open in VS Code. The `python3 scripts/lwf.py create` command in a framework checkout still creates the starter templates, and Live editing's guest copy uses it.
 
 Choose a new destination folder name: Inkwell never overwrites an existing folder. For independent Git history, choose a parent outside an existing repository. If you deliberately want an existing repository to track the new document, choose the picker's parent-repository option; it uses the creator's `--no-git` mode.
 

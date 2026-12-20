@@ -7,9 +7,9 @@ const { parseProject } = require('./project');
 const { createProject } = require('./create-project');
 const { WritingSidebar } = require('./sidebar');
 const { inspectEnvironment } = require('./environment');
-const { ensureLatexWorkshop } = require('./latex-workshop');
 const { Builder } = require('./builder');
 const { PdfViewer, VIEW_TYPE } = require('./pdf-viewer');
+const { LatexEditor } = require('./editor');
 
 // Live editing is bundled from live/ with its dependencies by `npm run build`.
 function loadLive() {
@@ -40,6 +40,8 @@ class WritingWorkspace {
     this.output = vscode.window.createOutputChannel('Inkwell');
     this.viewer = new PdfViewer(context, this.output);
     context.subscriptions.push(this, this.output, this.viewer);
+    this.latex = new LatexEditor(this.output);
+    context.subscriptions.push(this.latex);
     this.builder = new Builder({
       output: this.output,
       changed: () => this.updateStatus(),
@@ -47,8 +49,6 @@ class WritingWorkspace {
     });
     const action = callback => (...args) => this.enqueue(() => callback(...args), true);
     this.sidebar = new WritingSidebar(context, {
-      newProject: action(() => createProject(context, this.output)),
-      openFolder: action(() => this.openFolder()),
       build: action(() => this.buildSelected()),
       selectProject: action(uri => this.openProject(uri)),
       checkEnvironment: action(async () => {
@@ -102,14 +102,6 @@ class WritingWorkspace {
       else await this.select(undefined);
     }
     this.updateStatus();
-  }
-
-  async openFolder() {
-    const folders = await vscode.window.showOpenDialog({
-      canSelectFiles: false, canSelectFolders: true, canSelectMany: false,
-      title: 'Open a folder with your paper', openLabel: 'Open',
-    });
-    if (folders?.length) await vscode.commands.executeCommand('vscode.openFolder', folders[0], false);
   }
 
   async openProject(configUri) {
@@ -199,20 +191,26 @@ class WritingWorkspace {
     };
   }
 
+  // The folder a file belongs to. A .tex file opened on its own has no workspace folder, so its own directory stands in for one.
+  folderOf(uri) {
+    if (!uri || uri.scheme !== 'file') return undefined;
+    return vscode.workspace.getWorkspaceFolder(uri) || { uri: parent(uri) };
+  }
+
   async documentFor(uri) {
     if (!uri || uri.scheme !== 'file' || path.posix.extname(uri.path).toLowerCase() !== '.tex') return undefined;
-    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    const folder = this.folderOf(uri);
     if (!folder) return undefined;
     const text = await this.text(uri);
     const magic = MAGIC_ROOT.exec(text);
     if (magic) {
       const target = vscode.Uri.joinPath(parent(uri), magic[1]);
-      if (vscode.workspace.getWorkspaceFolder(target) && await this.exists(target)) return this.looseProject(target);
+      if (this.folderOf(target) && await this.exists(target)) return this.looseProject(target);
     }
     if (DOCUMENT.test(text)) return this.looseProject(uri);
     // A section file: use the one document beside it, or one folder up.
     for (let dir = parent(uri), steps = 0; steps < 2; dir = parent(dir), steps += 1) {
-      if (!vscode.workspace.getWorkspaceFolder(dir)) break;
+      if (!this.folderOf(dir)) break;
       const documents = await this.documentsIn(dir);
       if (documents.length === 1) return this.looseProject(documents[0]);
       if (same(dir, folder.uri)) break;
@@ -233,7 +231,7 @@ class WritingWorkspace {
   }
 
   async nearest(uri) {
-    const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
+    const folder = uri && this.folderOf(uri);
     if (!folder) return undefined;
     let dir = parent(uri);
     while (dir.path === folder.uri.path || dir.path.startsWith(folder.uri.path.replace(/\/$/u, '') + '/')) {
@@ -286,7 +284,7 @@ class WritingWorkspace {
     if (!interactive) return undefined;
     if (!candidates.length) {
       if (activeUri && path.posix.extname(activeUri.path).toLowerCase() === '.tex') {
-        void vscode.window.showWarningMessage(`${path.posix.basename(activeUri.path)} has no \\documentclass line, so there is no document to build. Start it with \\documentclass{article}, or click New paper in Inkwell.`);
+        void vscode.window.showWarningMessage(`${path.posix.basename(activeUri.path)} has no \\documentclass line, so there is no document to build. Start it with \\documentclass{article}.`);
       } else await vscode.commands.executeCommand('workbench.view.extension.inkwell');
       return undefined;
     }
@@ -300,19 +298,17 @@ class WritingWorkspace {
     if (project && same(this.project?.pdf, project.pdf)) {
       this.project = project;
       this.builder.select(project);
+      this.latex.setProject(project);
       return;
     }
     const previous = this.previewTab();
     this.project = project;
     this.builder.select(project);
+    this.latex.setProject(project);
     this.environmentKey = undefined;
     this.previewClosed = false;
     if (previous) await vscode.window.tabGroups.close(previous.tab, true);
     if (!project) return this.updateStatus();
-    if (vscode.workspace.isTrusted && project.root.scheme === 'file') {
-      try { await ensureLatexWorkshop(project.root.fsPath); }
-      catch (error) { this.output.appendLine(`LaTeX Workshop setup: ${error.message || error}`); }
-    }
     await this.context.workspaceState.update('lastProject', vscode.workspace.asRelativePath(project.configUri, true));
     this.updateStatus();
   }
@@ -382,7 +378,6 @@ class WritingWorkspace {
   start() {
     const sub = this.context.subscriptions;
     const command = (name, action) => sub.push(vscode.commands.registerCommand(name, (...args) => this.enqueue(() => action(...args), true)));
-    command('inkwell.newProject', () => createProject(this.context, this.output));
     command('inkwell.build', () => this.buildSelected());
     sub.push(this.builder);
     sub.push(vscode.window.onDidChangeActiveTextEditor(editor => {

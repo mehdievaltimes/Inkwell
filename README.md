@@ -6,11 +6,11 @@ A LaTeX writing workspace for VS Code. Source and PDF sit side by side, and co-a
 
 1. Install VS Code 1.96+ and [Tectonic](https://tectonic-typesetting.github.io/) (`brew install tectonic` on macOS).
 2. Package the extension: `npm ci --prefix vscode-extension && npm run package --prefix vscode-extension`
-3. In VS Code, choose **Extensions → … → Install from VSIX…** and select `dist/texwell-1.4.0.vsix`.
+3. In VS Code, choose **Extensions → … → Install from VSIX…** and select `dist/texwell-1.5.0.vsix`.
 
 ## Use
 
-- **New paper:** choose Research paper (NeurIPS style), Homework, or Application (statement of purpose layout).
+- **Templates:** `python3 scripts/lwf.py create` still makes NeurIPS-style paper, homework, or application starters from a framework checkout.
 - **Build PDF:** builds the file you are editing and opens its PDF beside it.
 - **Write together:** host the project and send the invite. Co-authors click **Join a co-author** and paste it.
 

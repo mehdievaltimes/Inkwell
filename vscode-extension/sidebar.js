@@ -5,7 +5,7 @@ const vscode = require('vscode');
 
 const key = uri => uri?.toString() || '';
 const ACTIONS = new Set([
-  'newProject', 'openFolder', 'build', 'checkEnvironment',
+  'build', 'checkEnvironment',
   'liveHost', 'liveJoin', 'liveCopyInvite', 'liveStop',
 ]);
 
@@ -132,9 +132,8 @@ select { margin: 0 0 12px; padding: 4px; color: var(--vscode-dropdown-foreground
 <body>
   <section id="empty">
     <h1>Start writing</h1>
+    <p class="muted">Open a folder with a .tex file in it. Inkwell builds the PDF into its build folder.</p>
         <div class="actions">
-      <button data-action="newProject">New paper</button>
-      <button class="secondary" data-action="openFolder">Open folder</button>
       <button class="secondary" data-action="liveJoin">Join a co-author</button>
     </div>
   </section>

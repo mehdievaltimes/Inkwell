@@ -23,12 +23,35 @@ function inside(root, uri) {
 }
 
 // Read Tectonic's "error: file:line: message" lines. Unlocated errors fall back to the root source.
+// Causes Tectonic cannot explain itself: each names what to change. Matched against the compiler output.
+const HINTS = [
+  {
+    test: text => /Undefined control sequence/u.test(text) && /^l\.\d+\s+\\pdf\w+/mu.test(text),
+    message: text => {
+      const name = /^l\.\d+\s+(\\pdf\w+)/mu.exec(text)[1];
+      return `${name} is a pdfTeX-only command, and Inkwell builds with Tectonic (XeTeX). Guard it with \\ifdefined${name} ... \\fi, or remove it.`;
+    },
+  },
+  {
+    test: text => /Package biblatex|biber/iu.test(text),
+    message: () => 'biblatex needs Biber, which Inkwell does not run. Use natbib with \\bibliographystyle and \\bibliography instead.',
+  },
+  {
+    test: text => /The font "[^"]+" cannot be found/u.test(text),
+    message: text => `${/The font "([^"]+)" cannot be found/u.exec(text)[1]} is not installed here. Use lmodern, or a font Tectonic bundles.`,
+  },
+];
+
 function parseErrors(text) {
   const errors = [];
   for (const line of text.split(/\r?\n/u)) {
     const located = /^error: (.+?):(\d+): (.+)$/u.exec(line);
     if (located) errors.push({ file: located[1], line: Number(located[2]), message: located[3].trim() });
     else if (line.startsWith('error: ') && !NOISE.test(line)) errors.push({ message: line.slice(7).trim() });
+  }
+  // A known cause adds one plain-language line, so the author knows what to change.
+  for (const hint of HINTS) {
+    if (hint.test(text)) errors.push({ message: hint.message(text) });
   }
   const seen = new Set();
   return errors.filter(item => {

@@ -1,0 +1,126 @@
+{
+  "Figure": {
+    "prefix": "fig",
+    "description": "Floating figure with caption and label",
+    "body": [
+      "\\begin{figure}[htbp]",
+      "\t\\centering",
+      "\t\\includegraphics[width=\\linewidth]{${1:figures/name}}",
+      "\t\\caption{${2:Caption.}}",
+      "\t\\label{fig:${3:name}}",
+      "\\end{figure}"
+    ]
+  },
+  "Table": {
+    "prefix": "tbl",
+    "description": "Floating table with caption, label and tabular body",
+    "body": [
+      "\\begin{table}[htbp]",
+      "\t\\centering",
+      "\t\\caption{${1:Caption.}}",
+      "\t\\label{tab:${2:name}}",
+      "\t\\begin{tabular}{${3:lcc}}",
+      "\t\t\\toprule",
+      "\t\t${4:Header 1} & ${5:Header 2} \\\\",
+      "\t\t\\midrule",
+      "\t\t${6:value} & ${7:value} \\\\",
+      "\t\t\\bottomrule",
+      "\t\\end{tabular}",
+      "\\end{table}"
+    ]
+  },
+  "Equation": {
+    "prefix": "eq",
+    "description": "Numbered display equation with label",
+    "body": [
+      "\\begin{equation}",
+      "\t${1:x = y}",
+      "\t\\label{eq:${2:name}}",
+      "\\end{equation}"
+    ]
+  },
+  "Aligned equations": {
+    "prefix": "align",
+    "description": "Aligned multi-line equations",
+    "body": [
+      "\\begin{align}",
+      "\t${1:a} &= ${2:b} \\\\",
+      "\t&= ${3:c}",
+      "\\end{align}"
+    ]
+  },
+  "Theorem": {
+    "prefix": "thm",
+    "description": "Theorem with label",
+    "body": [
+      "\\begin{theorem}\\label{thm:${1:name}}",
+      "\t${2:Statement.}",
+      "\\end{theorem}"
+    ]
+  },
+  "Proof": {
+    "prefix": "proof",
+    "description": "Proof environment",
+    "body": [
+      "\\begin{proof}",
+      "\t${1:Argument.}",
+      "\\end{proof}"
+    ]
+  },
+  "Itemize": {
+    "prefix": "itemize",
+    "description": "Bulleted list",
+    "body": [
+      "\\begin{itemize}",
+      "\t\\item ${1:First}",
+      "\t\\item ${2:Second}",
+      "\\end{itemize}"
+    ]
+  },
+  "Enumerate": {
+    "prefix": "enum",
+    "description": "Numbered list",
+    "body": [
+      "\\begin{enumerate}",
+      "\t\\item ${1:First}",
+      "\t\\item ${2:Second}",
+      "\\end{enumerate}"
+    ]
+  },
+  "Section": {
+    "prefix": "sec",
+    "description": "Section with label",
+    "body": [
+      "\\section{${1:Title}}\\label{sec:${2:name}}",
+      "$0"
+    ]
+  },
+  "Subsection": {
+    "prefix": "subsec",
+    "description": "Subsection with label",
+    "body": [
+      "\\subsection{${1:Title}}\\label{sec:${2:name}}",
+      "$0"
+    ]
+  },
+  "Cite": {
+    "prefix": "cite",
+    "description": "Citation",
+    "body": ["\\cite{${1:key}}$0"]
+  },
+  "Reference": {
+    "prefix": "ref",
+    "description": "Cross-reference to a label",
+    "body": ["\\ref{${1:label}}$0"]
+  },
+  "Inline math": {
+    "prefix": "mm",
+    "description": "Inline math",
+    "body": ["\\$${1:x}\\$$0"]
+  },
+  "Figure and cross-reference": {
+    "prefix": "figref",
+    "description": "Reference a figure with its type name",
+    "body": ["\\autoref{fig:${1:name}}$0"]
+  }
+}

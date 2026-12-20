@@ -5,9 +5,9 @@ LaTeX writing in VS Code. Source and PDF sit side by side, and the PDF rebuilds 
 ## Get started
 
 1. Install [Tectonic](https://tectonic-typesetting.github.io/).
-2. Open a folder, click the Inkwell icon in the activity bar, and choose **New paper**.
+2. Open a folder with a `.tex` file in it. Click **Build PDF**; the PDF goes into the `build/` folder.
 
-**Build PDF** builds the file you are editing. Double-click the PDF to jump to its source. Disable LaTeX Workshop for these projects, or it will also build on save.
+**Build PDF** builds the file you are editing. Double-click the PDF to jump to its source. Inkwell needs no other LaTeX extension.
 
 ## Write together
 

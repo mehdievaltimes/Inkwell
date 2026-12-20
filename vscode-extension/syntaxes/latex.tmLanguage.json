@@ -1,0 +1,86 @@
+{
+  "name": "LaTeX",
+  "scopeName": "text.tex.latex",
+  "fileTypes": ["tex", "sty", "cls"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#environment" },
+    { "include": "#math-display" },
+    { "include": "#math-inline" },
+    { "include": "#sectioning" },
+    { "include": "#command" },
+    { "include": "#escape" },
+    { "include": "#brace" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "(?<!\\\\)%.*$",
+      "name": "comment.line.percentage.latex"
+    },
+    "escape": {
+      "match": "\\\\[%&$#_{}~^\\\\ ,;:!]",
+      "name": "constant.character.escape.latex"
+    },
+    "environment": {
+      "begin": "(\\\\)(begin|end)(\\{)([^}]*)(\\})",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.latex" },
+        "2": { "name": "keyword.control.latex" },
+        "3": { "name": "punctuation.definition.arguments.begin.latex" },
+        "4": { "name": "entity.name.environment.latex" },
+        "5": { "name": "punctuation.definition.arguments.end.latex" }
+      },
+      "match": "(\\\\)(begin|end)(\\{)([^}]*)(\\})",
+      "name": "meta.environment.latex"
+    },
+    "math-display": {
+      "begin": "\\\\\\[",
+      "beginCaptures": { "0": { "name": "punctuation.definition.math.begin.latex" } },
+      "end": "\\\\\\]",
+      "endCaptures": { "0": { "name": "punctuation.definition.math.end.latex" } },
+      "name": "meta.math.display.latex",
+      "patterns": [{ "include": "#command" }, { "include": "#brace" }]
+    },
+    "math-inline": {
+      "begin": "(?<!\\\\)\\$",
+      "beginCaptures": { "0": { "name": "punctuation.definition.math.begin.latex" } },
+      "end": "(?<!\\\\)\\$",
+      "endCaptures": { "0": { "name": "punctuation.definition.math.end.latex" } },
+      "name": "meta.math.inline.latex",
+      "patterns": [{ "include": "#command" }, { "include": "#brace" }]
+    },
+    "sectioning": {
+      "match": "(\\\\)(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)(\\*?)",
+      "captures": {
+        "1": { "name": "keyword.control.latex" },
+        "2": { "name": "entity.name.section.latex" },
+        "3": { "name": "keyword.operator.latex" }
+      }
+    },
+    "command": {
+      "match": "(\\\\)([a-zA-Z@]+\\*?)",
+      "captures": {
+        "1": { "name": "keyword.control.latex" },
+        "2": { "name": "support.function.latex" }
+      }
+    },
+    "brace": {
+      "patterns": [
+        {
+          "begin": "\\{",
+          "beginCaptures": { "0": { "name": "punctuation.definition.arguments.begin.latex" } },
+          "end": "\\}",
+          "endCaptures": { "0": { "name": "punctuation.definition.arguments.end.latex" } },
+          "patterns": [{ "include": "$self" }]
+        },
+        {
+          "begin": "\\[",
+          "beginCaptures": { "0": { "name": "punctuation.definition.optional.begin.latex" } },
+          "end": "\\]",
+          "endCaptures": { "0": { "name": "punctuation.definition.optional.end.latex" } },
+          "patterns": [{ "include": "$self" }]
+        }
+      ]
+    }
+  }
+}

@@ -64,6 +64,21 @@ test('reads located and unlocated Tectonic errors', () => {
   ]);
 });
 
+test('explains known causes that Tectonic reports as bare TeX errors', () => {
+  const pdftex = [
+    'error: glyphtounicode:7: Undefined control sequence',
+    'error: something bad happened inside XeTeX; its output follows:',
+    '! Undefined control sequence.',
+    'l.7 \\pdfglyphtounicode',
+  ].join('\n');
+  const messages = parseErrors(pdftex).map(item => item.message);
+  assert.ok(messages.some(text => text.includes('\\pdfglyphtounicode is a pdfTeX-only command')), messages.join('\n'));
+  const biber = parseErrors('error: paper.tex:2: Package biblatex Error: biber not found\n').map(item => item.message);
+  assert.ok(biber.some(text => text.includes('Use natbib')), biber.join('\n'));
+  const font = parseErrors('error: paper.tex:10: Package fontspec Error: The font "Latin Modern Roman" cannot be found.\n').map(item => item.message);
+  assert.ok(font.some(text => text.includes('Latin Modern Roman is not installed here')), font.join('\n'));
+});
+
 test('builds, and holds errors until the author stops typing', { skip: !tectonic && 'Tectonic is not installed' }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkwell-build-'));
   const main = path.join(dir, 'main.tex');
