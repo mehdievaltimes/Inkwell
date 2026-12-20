@@ -94,7 +94,7 @@
         "command": "inkwell.live.host",
         "title": "Write Together (Host)",
         "category": "Inkwell",
-        "enablement": "inkwell.hasProject && isWorkspaceTrusted"
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "inkwell.live.join",
@@ -157,6 +157,12 @@
           "default": "",
           "scope": "application",
           "description": "Your name as co-authors see it during live editing. Empty uses your Git user name."
+        },
+        "inkwell.newPaper.git": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Create a Git repository when Inkwell makes a new paper. Off by default: Inkwell does not need Git to write or share."
         }
       }
     },
@@ -189,5 +195,8 @@
   "devDependencies": {
     "@vscode/vsce": "^4.1.1",
     "esbuild": "0.28.2"
-  }
+  },
+  "extensionDependencies": [
+    "James-Yu.latex-workshop"
+  ]
 }

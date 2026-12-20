@@ -47,8 +47,9 @@ class ProjectIntegrationTests(unittest.TestCase):
 
     def create(self, destination: Path, *, kind: str = "paper", language: str = "en",
                name: str = "Research Paper", extra: tuple[str, ...] = ()) -> subprocess.CompletedProcess:
+        git = () if "--no-git" in extra else ("--git",)
         return self.run_cli("create", kind, "--name", name, "--language", language,
-                            "--output", str(destination), *extra)
+                            "--output", str(destination), *git, *extra)
 
     def assert_success(self, result: subprocess.CompletedProcess) -> None:
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -89,7 +90,7 @@ class ProjectIntegrationTests(unittest.TestCase):
                 self.assertIn("No TeX process ran", build.stderr)
                 self.assertFalse((moved / "build").exists())
 
-    def test_default_git_is_ready_to_commit_and_initialization_is_idempotent(self) -> None:
+    def test_git_project_is_ready_to_commit_and_initialization_is_idempotent(self) -> None:
         project = self.root / "Paper"
         self.assert_success(self.create(project))
         self.assertEqual(self.git(project, "symbolic-ref", "--short", "HEAD").stdout.strip(), "main")
@@ -175,7 +176,7 @@ class ProjectIntegrationTests(unittest.TestCase):
         project = self.root / "Paper without installed Git"
         arguments = ("create", "paper", "--name", "Paper", "--language", "en",
                      "--output", str(project))
-        result = self.run_cli(*arguments, environment=environment)
+        result = self.run_cli(*arguments, "--git", environment=environment)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("Git is missing", result.stderr)
         self.assertFalse(project.exists())

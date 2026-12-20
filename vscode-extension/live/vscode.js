@@ -15,6 +15,7 @@ const { diffText } = require('./vendor/open-collaboration-yjs/text-diff');
 const { YjsTextDocumentSync } = require('./vendor/open-collaboration-yjs/yjs-text-sync');
 
 const PENDING_JOIN = 'inkwell.live.pendingJoin';
+const PENDING_HOST = 'inkwell.live.pendingHost';
 const normalize = text => (text.includes('\r') ? text.replace(/\r\n?/gu, '\n') : text);
 
 function gitUserName(cwd) {
@@ -154,6 +155,7 @@ class LiveController {
 
   async startHosting() {
     if (this.session) throw new Error('Live editing is already on. Stop it first.');
+    if (!this.host.getProject()) return this.hostFolder();
     const root = this.projectRoot();
     const session = this.createSession(root, await this.displayName(root));
     try {
@@ -172,6 +174,49 @@ class LiveController {
       'Copy invite again', 'Stop');
     if (choice === 'Copy invite again') await this.copyInvite();
     else if (choice === 'Stop') await this.stop(true);
+  }
+
+  /** Write together with no paper open: start a new paper in a folder, or share a paper folder the author already has. */
+  async hostFolder() {
+    const choice = await vscode.window.showQuickPick([
+      { label: 'Start a new paper', description: 'Choose a folder. Inkwell creates the paper inside it.', value: 'new' },
+      { label: 'Open a paper I already have', description: 'Choose its folder and share it.', value: 'existing' },
+    ], { title: 'Write together', ignoreFocusOut: true });
+    if (!choice) return;
+    let folder;
+    if (choice.value === 'new') {
+      folder = await this.host.createProject();
+      if (!folder) return;
+    } else {
+      const picked = await vscode.window.showOpenDialog({
+        title: 'Choose the paper folder to share', openLabel: 'Share this folder',
+        canSelectFiles: false, canSelectFolders: true, canSelectMany: false,
+      });
+      if (!picked?.length) return;
+      folder = picked[0];
+      const names = await fsp.readdir(folder.fsPath);
+      if (!names.some(name => name.endsWith('.tex'))) throw new Error('That folder has no .tex file. Choose a paper folder, or start a new paper.');
+    }
+    // Opening the folder restarts the extension; hosting continues there.
+    await this.context.globalState.update(PENDING_HOST, { folder: folder.fsPath, at: Date.now() });
+    await vscode.commands.executeCommand('vscode.openFolder', folder, { forceNewWindow: false });
+  }
+
+  /** Continues a Write Together that opened its folder. */
+  async resumePendingHost() {
+    const pending = this.context.globalState.get(PENDING_HOST);
+    if (!pending) return;
+    const opened = (vscode.workspace.workspaceFolders || []).some(folder => folder.uri.fsPath === pending.folder);
+    if (!opened) {
+      if (Date.now() - pending.at > 10 * 60 * 1000) await this.context.globalState.update(PENDING_HOST, undefined);
+      return;
+    }
+    await this.context.globalState.update(PENDING_HOST, undefined);
+    try { await this.startHosting(); }
+    catch (error) {
+      this.log(String(error.stack || error));
+      void vscode.window.showErrorMessage(`Inkwell live editing: ${error.message || error}`);
+    }
   }
 
   async copyInvite() {

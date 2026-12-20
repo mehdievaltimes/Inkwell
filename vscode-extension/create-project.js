@@ -94,7 +94,7 @@ async function pick(title, items) {
   return choice?.value;
 }
 
-async function createProject(context, output) {
+async function createProject(context, output, options = {}) {
   try {
     if (!vscode.workspace.isTrusted) {
       throw new Error('Trust this folder in VS Code before creating a project. Inkwell needs permission to create files and set up Git history.');
@@ -113,7 +113,8 @@ async function createProject(context, output) {
     if (nameError(name)) throw new Error(nameError(name));
 
     let destination;
-    let noGit = false;
+    const useGit = vscode.workspace.getConfiguration('inkwell.newPaper').get('git', false);
+    let noGit = !useGit;
     while (!destination) {
       const selected = await vscode.window.showOpenDialog({
         title: 'New project · 3 of 3 · Choose where to save it',
@@ -128,7 +129,7 @@ async function createProject(context, output) {
         await vscode.window.showWarningMessage(`A folder named “${name}” already exists here. Choose another location.`);
         continue;
       }
-      const existing = await repository(parent.fsPath);
+      const existing = useGit ? await repository(parent.fsPath) : undefined;
       if (existing) {
         const choice = await vscode.window.showQuickPick([
           { label: 'Keep it in this repository', description: 'Save changes alongside the files already here', value: 'existing' },
@@ -151,7 +152,7 @@ async function createProject(context, output) {
     const args = [
       ...interpreter.args, helper, 'create', kind, `--name=${name}`,
       '--output', destination.fsPath,
-      ...(noGit ? ['--no-git'] : []),
+      ...(noGit ? [] : ['--git']),
     ];
     output.appendLine(`Creating ${kind} at ${destination.fsPath}`);
     const result = await vscode.window.withProgress({
@@ -161,6 +162,7 @@ async function createProject(context, output) {
       const detail = result.stderr.trim().split(/\r?\n/u).pop() || `Creator exited with ${result.signal || result.code}.`;
       throw new Error(detail.replace(/^Error:\s*/u, ''));
     }
+    if (options.quiet) return destination;
     const choice = await vscode.window.showInformationMessage(
       `“${name}” is ready. Open it to start writing.`,
       'Start writing', 'Later',

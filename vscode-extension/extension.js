@@ -7,6 +7,7 @@ const { parseProject } = require('./project');
 const { createProject } = require('./create-project');
 const { WritingSidebar } = require('./sidebar');
 const { inspectEnvironment } = require('./environment');
+const { ensureLatexWorkshop } = require('./latex-workshop');
 const { Builder } = require('./builder');
 const { PdfViewer, VIEW_TYPE } = require('./pdf-viewer');
 
@@ -66,6 +67,7 @@ class WritingWorkspace {
       projectRoots: () => this.projects.map(item => item.root),
       output: this.output,
       changed: () => this.updateStatus(),
+      createProject: () => createProject(context, this.output, { quiet: true }),
     });
     if (this.live) context.subscriptions.push(this.live);
   }
@@ -307,6 +309,10 @@ class WritingWorkspace {
     this.previewClosed = false;
     if (previous) await vscode.window.tabGroups.close(previous.tab, true);
     if (!project) return this.updateStatus();
+    if (vscode.workspace.isTrusted && project.root.scheme === 'file') {
+      try { await ensureLatexWorkshop(project.root.fsPath); }
+      catch (error) { this.output.appendLine(`LaTeX Workshop setup: ${error.message || error}`); }
+    }
     await this.context.workspaceState.update('lastProject', vscode.workspace.asRelativePath(project.configUri, true));
     this.updateStatus();
   }
@@ -414,6 +420,7 @@ class WritingWorkspace {
       await this.refreshProjects();
       await this.live?.resumePendingJoin();
       await this.open();
+      await this.live?.resumePendingHost();
       if (this.project && !this.context.workspaceState.get('writingSidebarShown')) {
         await vscode.commands.executeCommand('workbench.view.extension.inkwell');
         await this.context.workspaceState.update('writingSidebarShown', true);
